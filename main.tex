@@ -1,0 +1,71 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{titlesec}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+
+\begin{document}
+
+\begin{center}
+    {\LARGE \textbf{Regime-Dependent Fuel Pass-Through and Forward Risk Premiums in SGX Electricity Futures}} \\[6pt]
+    \textbf{Track 2: Statistics (Applied Statistics and Analytics / Predictive Analytics in Business)} \\[6pt]
+    \textbf{Atharv Kamlesh Patil} \\
+    Department of Information Technology, D.J. Sanghvi College of Engineering (DJSCE), Mumbai \\
+    \texttt{atharvkpatil@gmail.com} \quad | \quad +91 99875 14257
+\end{center}
+
+\vspace{4pt}
+\hrule
+\vspace{6pt}
+
+\section*{1. Purpose of the Study}
+
+This study investigates the relationship between upstream natural gas benchmarks, half-hourly Uniform Singapore Energy Price (USEP) spot electricity prices, and Singapore Exchange (SGX) quarterly base-load electricity futures. We are testing three sequential statistical hypotheses: (i) whether there exists a baseline linear correlation between upstream natural gas prices and SGX electricity futures which meets or exceeds a benchmark threshold ($\rho \ge 0.60$) (when $\rho = 0.6$ then $R^2 = 0.36$, thus the upstream gas explains about a third of the variance in the electricity prices; below this threshold the variance correlation becomes too infrequent to be deemed statistically important), (ii) whether SGX electricity futures embed a statistically significant, time-varying forward risk premium over realized spot prices driven by fuel costs and spot volatility, and (iii) whether these statistical models and positioning rules survive strict out-of-sample evaluation across calm and supply-stress market regimes.
+
+\section*{2. Background and Context}
+
+Unlike commodities which can be stored in tankers or warehouses, electrical power must balance supply and demand instantaneously through the transmission grid. In Singapore's National Electricity Market (NEMS), approximately 95\% of electricity generation is reliant on imported natural gas (piped gas and liquefied natural gas), making fuel cost the structural anchor for wholesale power generation. Half-hourly USEP spot prices have shown heavy-tailed spikes, sharp mean reversion, and non-stationary volatility during generator outages, demand surges, or fuel supply disruptions. Because electricity retailers and commercial consumers hedge their exposure to spot surges using SGX electricity futures, futures contracts are frequently traded at a risk cushion relative to expected realization. Modeling how upstream fuel shocks and downstream grid tightness jointly govern this forward risk premium --- especially when the futures contracts themselves have thin liquidity and shallow order books --- presents a core applied statistics challenge for energy risk management.
+
+\section*{3. Methodology}
+
+We construct a multi-frequency dataset combining half-hourly USEP spot prices ($S_{t,k}$ across $k = 1,\dots,48$ daily settlement periods from the Energy Market Company), daily SGX USEP Quarterly Base Load Electricity Futures settlements ($F_{t,T}$), and daily natural gas benchmark prices ($G_t$). Daily spot summaries and log returns are computed as:
+
+\begin{equation}
+    \bar{S}_t = \frac{1}{48}\sum_{k=1}^{48} S_{t,k}, \qquad r_t^{(G)} = \ln\!\left(\frac{G_t}{G_{t-1}}\right), \qquad r_t^{(F)} = \ln\!\left(\frac{F_t}{F_{t-1}}\right).
+\end{equation}
+
+\noindent \textbf{Step 1: Baseline and Rolling Co-Movement.} We evaluate sample and rolling-window Pearson correlations $\rho_{X,Y}$ across both price levels and returns (including lagged fuel pass-through $G_{t-d}$), comparing against the benchmark criterion $\hat{\rho} \ge 0.60$ to separate shared trends from genuine short-horizon co-movement.
+
+\noindent \textbf{Step 2: Forward Risk Premium Specification.} For each delivery period $T$, we define the ex-post forward risk premium $RP_t$ and estimate its sensitivity to upstream gas levels and realized spot volatility $\sigma_t^{(S)}$ using heteroskedasticity- and autocorrelation-consistent (Newey--West HAC) regressions to account for overlapping contract windows:
+
+\begin{equation}
+    RP_t = F_{t,T} - \bar{S}_{T,\text{realized}}, \qquad RP_t = \alpha + \beta_1 G_t + \beta_2 \sigma_t^{(S)} + \varepsilon_t.
+\end{equation}
+
+\noindent \textbf{Step 3: Regime Partitioning and Out-of-Sample Survival.} Using a depth-constrained regression tree trained strictly on an in-sample split, we partition market days into interpretable regimes (calm baseline, fuel-volatility stress, and grid-spike stress). Out-of-sample survival is evaluated via walk-forward net return after explicit transaction-cost penalties $c$ on turnover:
+
+\begin{equation}
+    R_{\text{net},t} = w_{t-1}\, r_t^{(F)} - c\, |w_t - w_{t-1}|.
+\end{equation}
+
+\section*{4. Key Findings}
+
+Across 1{,}673 trading days (January 2018 -- September 2024), the empirical evaluation yields three central results.
+
+\noindent \textbf{H1 -- Fuel Pass-Through.} Price-level co-movement between upstream gas benchmarks and SGX electricity futures is strong and statistically significant. The IMF EU/LNG gas index achieves the highest correlation ($\hat{\rho} = 0.809$, $R^2 = 0.654$, $p \approx 0$), followed by Brent crude in SGD ($\hat{\rho} = 0.740$, $R^2 = 0.548$). Both comfortably exceed the $\rho \ge 0.60$ benchmark threshold. Henry Hub, the US domestic benchmark, falls just below at $\hat{\rho} = 0.593$, consistent with Singapore's LNG import mix being priced off European and oil-indexed contracts rather than US supply. Critically, return-level correlations collapse to near zero across all benchmarks (Henry Hub: $\hat{\rho}_{\text{ret}} = -0.005$; IMF EU/LNG: $\hat{\rho}_{\text{ret}} = -0.013$), confirming that pass-through is a structural long-run cost anchor rather than a short-horizon price discovery mechanism. Rolling 60-day windows exceed $\rho = 0.60$ only 17\% of the time for Henry Hub and 32\% for IMF EU/LNG, indicating the relationship weakens substantially during acute market stress.
+
+\noindent \textbf{H2 -- Forward Risk Premium.} The mean ex-post forward risk premium across all 27 completed delivery quarters is $\overline{RP} = -3.16$ SGD/MWh (median $= +7.95$ SGD/MWh), and is not statistically distinguishable from zero (Newey--West HAC $t = -0.25$, $p = 0.80$; quarter-clustered $t = -0.21$, $p = 0.83$). SGX electricity futures are therefore not systematically overpriced on average. The HAC regression ($R^2 = 0.045$) identifies Brent crude as the only marginally significant driver ($t_{\text{NW50}} = 1.75$, $p = 0.080$), with gas levels and spot volatility failing to explain cross-sectional variation in $RP_t$ once Brent is controlled for.
+
+\noindent \textbf{H3 -- Regime Partitioning and Out-of-Sample Survival.} A depth-2 regression tree trained on in-sample data partitions market days into four interpretable regimes. The \textit{Grid-Spike} regime (586 days; high gas volatility and intraday spot volatility $\sigma_t^{(S)} > 52.92$ SGD/MWh) is the only regime with a positive mean risk premium ($\overline{RP} = +25.2$ SGD/MWh), while the \textit{Calm} and \textit{Fuel-Stress} regimes carry negative or near-zero premia. In the out-of-sample period (October 2022 -- September 2024, 500 days), a regime-conditioned short-futures rule under weekly rebalancing achieves a gross Sharpe ratio of 0.84 and cumulative return of 22.8\%, declining to a Sharpe of 0.47 and cumulative return of 12.2\% after 25 bps per-trade transaction costs --- reflecting SGX electricity's characteristically thin order book. A na\"{i}ve always-short benchmark achieves a higher gross Sharpe (1.73) but is insensitive to regime structure, underscoring that the regime model's value lies in interpretability and risk control rather than raw return maximization.
+
+\section*{5. Future Research}
+
+Future extensions will incorporate half-hourly system demand forecasts, reserve margin utilization, and nodal price dispersion to separate fuel-driven cost shifts from physical grid congestion. Additionally, extending the framework from single-contract directional rules to calendar-spread formulations across adjacent SGX quarterly maturities will allow tighter variance reduction and improved execution efficiency under realistic order-book depth constraints.
+
+\end{document}
